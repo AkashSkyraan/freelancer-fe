@@ -1,9 +1,12 @@
 import icons from "../../config/Icons";
 import images from "../../config/Images";
 import useHomeModeStore from "../../store/HomeModeStore";
+import userProfileStore from "../../store/UserProfileStore";
+import VerifyBanner from "../../components/modals/VerifyBanner";
 
 const Hero = () => {
   const homeMode = useHomeModeStore((state) => state.homeMode);
+  const isAuthenticated = userProfileStore((state) => state.isAuthenticated);
 
   // Decide content based on home mode
   const heroContent =
@@ -12,9 +15,9 @@ const Hero = () => {
           title: "Find the Perfect Work Opportunities That Match Your Skills",
           description:
             "Connect with skilled professionals from around the world and bring your projects to life — on time and on budget.",
-          searchPlaceholder: "Search by role, skill or key words",
+          searchPlaceholder: "Search by project, skill or keywords",
           locationPlaceholder: "Search by Locations",
-          popularSearch: "UI UX Designer, Full stock Developer",
+          popularSearch: "Web Development, UI UX Design",
           buttonText: "Find project",
           buttonLink: "/projects",
           image: images.Hero,
@@ -25,9 +28,9 @@ const Hero = () => {
           title: "Hire top Freelancers. Get Work Done Faster.",
           description:
             "Connect with skilled professionals from around the world and bring your projects to life — on time and on budget.",
-          searchPlaceholder: "Search by project, skill or keywords",
+          searchPlaceholder: "Search by role, skill or key words",
           locationPlaceholder: "Search by Locations",
-          popularSearch: "Web Development, UI UX Design",
+          popularSearch: "UI UX Designer, Full stock Developer",
           buttonText: "Post project",
           buttonLink: "/post-project",
           image: images.Hero1, // Replace with your client hero image
@@ -51,6 +54,8 @@ const Hero = () => {
       />
 
       <div className="relative mx-auto w-[95%] px-4 pb-10 pt-5 sm:px-6 lg:px-8">
+        <VerifyBanner />
+
         {/* Search bar */}
         <form
           onSubmit={(e) => e.preventDefault()}
@@ -109,13 +114,26 @@ const Hero = () => {
             <p className="mt-4 max-w-lg text-base leading-relaxed text-gray-700">
               {heroContent.description}
             </p>
-
-            <a
-              href={heroContent.buttonLink}
-              className="mt-6 inline-block w-full rounded-full bg-blue-500 px-14 py-2.5 text-center text-base font-medium text-white transition hover:bg-blue-600 sm:w-auto"
-            >
-              {heroContent.buttonText}
-            </a>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              {homeMode === "client" && isAuthenticated && (
+                <a
+                  href="/freelancers"
+                  className="mt-6 inline-block w-full rounded-full bg-blue-500 px-14 py-2.5 text-center text-base font-medium text-white transition hover:bg-blue-600 sm:w-auto"
+                >
+                  Hire freelancer
+                </a>
+              )}
+              <a
+                href={heroContent.buttonLink}
+                className={`mt-6 inline-block w-full rounded-full px-14 py-2.5 text-center text-base font-medium transition sm:w-auto ${
+                  homeMode === "client" && isAuthenticated
+                    ? "border border-black bg-transparent text-black"
+                    : "bg-blue-500 text-white hover:bg-blue-600"
+                }`}
+              >
+                {heroContent.buttonText}
+              </a>
+            </div>
           </div>
 
           {/* Right (40%) */}

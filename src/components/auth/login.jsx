@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { Form } from "antd";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import images from "../../config/Images";
-import { requestOtp, signup, login } from "../../api/auth.api";
+import { requestOtp, signup, login, googleLogin } from "../../api/auth.api";
 import useHomeModeStore from "../../store/HomeModeStore";
 import userProfileStore from "../../store/UserProfileStore";
 import useLoadingStore from "../../store/LoadingStore";
+import { useGoogleLogin } from "@react-oauth/google";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -73,7 +74,7 @@ const inputClass =
   "h-10 w-full rounded-full border border-gray-300 bg-white px-5 text-sm text-gray-900 placeholder-gray-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
 
 const socialBtnClass =
-  "flex h-10 w-full items-center justify-center gap-3 rounded-full border border-gray-300 bg-white text-sm font-medium text-gray-900 transition hover:bg-gray-50";
+  "flex h-10 w-full items-center justify-center gap-3 rounded-full border border-gray-300 bg-white text-sm font-medium text-gray-900 transition hover:bg-gray-50 cursor-pointer";
 
 const LoginClient = ({ onSubmit, onBack, onGoogle, onApple, submitLabel }) => {
   const location = useLocation();
@@ -300,6 +301,43 @@ const LoginClient = ({ onSubmit, onBack, onGoogle, onApple, submitLabel }) => {
     }
   };
 
+  const loginWithGoogle = useGoogleLogin({
+    flow: "auth-code",
+    scope: "openid email profile",
+
+    onSuccess: async (codeResponse) => {
+      try {
+        setIsLoading(true);
+        const response = await googleLogin({
+          code: codeResponse.code,
+          role: user_role === "freelancer" ? "FREELANCER" : "CLIENT",
+        });
+
+        if (response?.success !== 1) {
+          throw new Error(response?.message || "Google login failed.");
+        }
+
+        // Fetch the logged-in user's details into Zustand
+        await fetchMe();
+
+        // Continue into the application
+        navigate("/");
+      } catch (error) {
+        setOtpError(
+          error?.response?.data?.message ||
+            error.message ||
+            "Google login failed. Please try again.",
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    },
+
+    onError: () => {
+      setOtpError("Google sign-in failed. Please try again.");
+    },
+  });
+
   return (
     <section className="flex min-h-[calc(100dvh-3.5rem)] w-full items-center justify-center bg-gradient-to-br from-sky-50 via-emerald-50 to-orange-50 px-4 py-4 sm:min-h-[calc(100dvh-4rem)] sm:px-6 sm:py-5">
       <div className="grid w-full max-w-4xl grid-cols-1 gap-4 rounded-2xl bg-white p-4 shadow-sm md:grid-cols-2 md:gap-5 md:p-3">
@@ -491,7 +529,11 @@ const LoginClient = ({ onSubmit, onBack, onGoogle, onApple, submitLabel }) => {
 
           {/* Social */}
           <div className="space-y-2.5">
-            <button type="button" onClick={onGoogle} className={socialBtnClass}>
+            <button
+              type="button"
+              onClick={() => loginWithGoogle()}
+              className={socialBtnClass}
+            >
               <GoogleIcon />
               Google
             </button>

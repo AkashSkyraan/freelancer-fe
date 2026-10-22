@@ -41,3 +41,9 @@ export const forgotpwd = async (payload = {}) => {
   const response = await axiosInstance.post("/auth/forgot-pwd", payload);
   return response.data;
 };
+
+// Google Login API
+export const googleLogin = async (payload = {}) => {
+  const response = await axiosInstance.post("/auth/google", payload);
+  return response.data;
+};

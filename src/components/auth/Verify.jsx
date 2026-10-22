@@ -125,7 +125,12 @@ const VerifyEmail = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!email || !purpose || !otp.every(Boolean) || isVerifying) {
+    if (
+      (!email && !phn_num) ||
+      !purpose ||
+      !otp.every(Boolean) ||
+      isVerifying
+    ) {
       return;
     }
 
@@ -141,7 +146,6 @@ const VerifyEmail = () => {
 
     setIsVerifying(true);
     setVerifyError("");
-
     try {
       const response = await verifyOtp(payload);
 
@@ -149,14 +153,34 @@ const VerifyEmail = () => {
         throw new Error(response?.message || "OTP verification failed");
       }
 
-      const nextRoute =
-        purpose === "forgot-password" ? "/change-password" : "/signup";
+      // const nextRoute =
+      //   purpose === "forgot-password" ? "/change-password" : "/signup";
+
+      let nextRoute;
+
+      if (purpose === "forgot-password") {
+        nextRoute = "/change-password";
+      } else if (
+        purpose === "phone-verification" &&
+        returnto === "/client-profile"
+      ) {
+        nextRoute = "/client-profile";
+      } else if (
+        purpose === "email-verification" &&
+        returnto === "/client-profile"
+      ) {
+        nextRoute = "/client-profile";
+      } else {
+        nextRoute = "/signup";
+      }
       const step = purpose === "forgot-password" ? 2 : 1;
 
       navigate(nextRoute, {
         replace: true,
         state: {
           email,
+          phn_num,
+          c_code,
           step,
           purpose,
           is_verified: 1,
@@ -217,18 +241,20 @@ const VerifyEmail = () => {
             </button>
 
             <h1 className="text-lg font-semibold text-gray-900 sm:text-2xl">
-              Verify Your Email
+              Verify Your {email ? "Email" : "Phone Number"}
             </h1>
           </div>
 
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-gray-500">
-            We’ve sent a one-time password (OTP) to your registered email
-            address.
+            We’ve sent a one-time password (OTP) to your registered{" "}
+            {email ? "email address" : "phone number"}.
           </p>
 
           {/* Email + edit */}
           <p className="mt-3 flex flex-wrap items-center gap-x-3 text-sm text-gray-900">
-            <span className="break-all">{email}</span>
+            <span className="break-all">
+              {email ? email : `${c_code} ${phn_num}`}
+            </span>
 
             <button
               type="button"

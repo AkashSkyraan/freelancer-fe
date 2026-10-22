@@ -5,6 +5,7 @@ import AuthLayout from "../layouts/AuthLayout";
 
 import homeRoutes from "./Home.routes";
 import authRoutes from "./Auth.routes";
+import appRoutes from "./App.routes";
 
 const routes = [
   // Public website pages
@@ -17,6 +18,10 @@ const routes = [
   {
     element: <AuthLayout />,
     children: [...authRoutes],
+  },
+  // App pages
+  {
+    children: [...appRoutes],
   },
 ];
 
