@@ -14,7 +14,7 @@ import { onlyDigits } from "../../utils/helper.js";
 import countries from "world-countries";
 import { isValidPhoneNumber } from "libphonenumber-js";
 import "flag-icons/css/flag-icons.min.css";
-import { getCategory } from "../../api/dropdown.api.js";
+import { getDropdowns } from "../../api/dropdown.api.js";
 import useLoadingStore from "../../store/LoadingStore.js";
 import { me, requestOtp } from "../../api/auth.api.js";
 import useClientProfileFormStore from "../../store/ClientProfileFormStore.js";
@@ -24,14 +24,14 @@ import { createClientProfile } from "../../api/client.api.js";
 import userProfileStore from "../../store/UserProfileStore.js";
 
 // TODO: put your real integer payloads here
-const CATEGORY_IDS = {
-  industryType: 1,
-  industrySize: 7,
+const DROPDOWN_CATEGORY = {
+  industryType: "industry_type",
+  industrySize: "industry_size",
 };
 
 // TODO: adjust to the shape of one item in your response
 const toOptions = (list = []) =>
-  list.map((item) => ({ value: item.id, label: item.name }));
+  list.map((item) => ({ value: item.id, label: item.value }));
 
 const ABOUT_MAX = 500;
 const PHONE_LENGTH = 10;
@@ -237,13 +237,12 @@ const ClientProfileForm = () => {
       try {
         setIsLoading(true);
         const [typesRes, sizesRes] = await Promise.all([
-          getCategory({ parent_id: CATEGORY_IDS.industryType }),
-          getCategory({ parent_id: CATEGORY_IDS.industrySize }),
+          getDropdowns({ category: DROPDOWN_CATEGORY.industryType }),
+          getDropdowns({ category: DROPDOWN_CATEGORY.industrySize }),
         ]);
 
-        // TODO: adjust to where the list lives in your response
-        setIndustryTypes(toOptions(typesRes?.data?.data ?? typesRes?.data));
-        setIndustrySizes(toOptions(sizesRes?.data?.data ?? sizesRes?.data));
+        setIndustryTypes(toOptions(typesRes?.data ?? typesRes?.data));
+        setIndustrySizes(toOptions(sizesRes?.data ?? sizesRes?.data));
       } catch (err) {
         console.error("Failed to load dropdown options", err);
       } finally {
@@ -518,7 +517,7 @@ const ClientProfileForm = () => {
         com_name: formValues.companyName,
         com_type: formValues.industryType || null,
         com_size: formValues.industrySize || null,
-        com_site: formValues.website || "",
+        com_site: formValues.website || null,
         email: formValues.email,
         phn_num: formValues.phone,
         c_code: selectedCountry,

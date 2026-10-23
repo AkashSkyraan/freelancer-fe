@@ -29,8 +29,12 @@ import RecentIcon from "../assets/Icons/recent.png";
 import LogoutIcon from "../assets/Icons/logout.png";
 import NotificationIcon from "../assets/Icons/notification.png";
 import MessageIcon from "../assets/Icons/message.png";
+import EditIcon from "../assets/Icons/edit.png";
+import UserExperienceIcon from "../assets/Icons/user-experience.png";
 
 const icons = {
+  UserExperienceIcon,
+  EditIcon,
   MessageIcon,
   NotificationIcon,
   RecentIcon,

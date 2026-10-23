@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Drawer } from "antd";
+import { Drawer, Modal } from "antd";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import images from "../config/Images";
 import useHomeModeStore from "../store/HomeModeStore";
@@ -30,6 +30,7 @@ const LogoutIcon = () => (
 const Header = ({ purpose = "main" }) => {
   const [open, setOpen] = useState(false);
   const [logoutError, setLogoutError] = useState("");
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false);
 
   const navigate = useNavigate();
 
@@ -376,7 +377,10 @@ const Header = ({ purpose = "main" }) => {
             <div className="mt-auto border-t border-gray-100 pt-5">
               <button
                 type="button"
-                onClick={handleLogout}
+                onClick={() => {
+                  setLogoutError("");
+                  setLogoutModalOpen(true);
+                }}
                 className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text transition hover:bg-red-50 hover:text-[#EA4335]"
               >
                 <LogoutIcon />
@@ -386,6 +390,48 @@ const Header = ({ purpose = "main" }) => {
           </div>
         </Drawer>
       )}
+
+      {/* Logout confirmation modal */}
+      <Modal
+        open={logoutModalOpen}
+        onCancel={() => setLogoutModalOpen(false)}
+        footer={null}
+        centered
+        width={420}
+        closable={false}
+        maskClosable={false}
+      >
+        <div className="px-2 py-3 text-center">
+          <h2 className="text-lg font-semibold text-gray-900">
+            Confirm Logout
+          </h2>
+
+          <p className="mt-2 text-base text-black">
+            Are you sure you want to log out of your account?
+          </p>
+
+          <div className="mt-6 flex justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => setLogoutModalOpen(false)}
+              className="cursor-pointer rounded-full border border-black px-6 py-2 text-sm font-medium text-gray-700 transition"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="button"
+              onClick={async () => {
+                await handleLogout();
+                setLogoutModalOpen(false);
+              }}
+              className="cursor-pointer rounded-full bg-red-600 px-6 py-2 text-sm font-medium text-white transition hover:bg-red-500"
+            >
+              Logout
+            </button>
+          </div>
+        </div>
+      </Modal>
 
       {/* Soft gradient strip under the main header */}
       {purpose !== "auth" && !isAuthenticated && (

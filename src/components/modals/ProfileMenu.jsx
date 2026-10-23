@@ -72,7 +72,7 @@ const ProfileMenu = () => {
       <div className="flex flex-col items-center px-4 pb-3 text-center">
         {profile.profile_pic ? (
           <img
-            src={profile.profilePic}
+            src={profile.profile_pic}
             alt="Profile"
             className="h-12 w-12 rounded-full object-cover"
           />
