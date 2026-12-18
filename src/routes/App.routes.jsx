@@ -1,9 +1,10 @@
 import ClientProfile from "../pages/client/profile/Index";
 import PostProject from "../pages/client/project/post-project/Index";
 import ProjectPreview from "../pages/client/project/project-preview/Index";
+import FreelancerProfile from "../pages/freelancer/profile/Index";
 
 const appRoutes = [
-  // Client routes
+  // CLIENT ROUTES HERE
   {
     path: "client-profile",
     element: <ClientProfile />,
@@ -17,11 +18,11 @@ const appRoutes = [
     element: <ProjectPreview />,
   },
 
-  // Add freelancer routes here
-  // {
-  //   path: "freelancer/profile",
-  //   element: <FreelancerProfile />,
-  // },
+  // FREELANCER ROUTES HERE
+  {
+    path: "freelancer-profile-personal",
+    element: <FreelancerProfile />,
+  },
 ];
 
 export default appRoutes;

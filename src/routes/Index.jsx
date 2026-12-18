@@ -7,6 +7,8 @@ import homeRoutes from "./Home.routes";
 import authRoutes from "./Auth.routes";
 import appRoutes from "./App.routes";
 
+// HERE WE ORGANIZE EVERY ROUTES
+
 const routes = [
   // Public website pages
   {

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 
+// THIS STORE IS TO HAVE LOADING STATE TO HANDLE LOADING GLOBALLY TO USE WHEREEVER WE WANT
 const useLoadingStore = create((set) => ({
   isLoading: false,
   isApiLoading: false,
