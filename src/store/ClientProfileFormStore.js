@@ -1,5 +1,7 @@
 import { create } from "zustand";
 
+// THIS STORE IS TO HANDLE THE CLIENT PROFILE FORM VALUES
+
 const initialFormValues = {
   ownerName: "",
   companyName: "",

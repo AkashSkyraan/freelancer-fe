@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import { me } from "../api/auth.api";
 
+// THIS STORE IS TO FETCH THE LOGGED IN USER'S INFORMATION
+
 const userProfileStore = create((set) => ({
   user: null,
   isAuthenticated: false,
